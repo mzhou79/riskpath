@@ -24,40 +24,107 @@ library(riskpath)
 After this project is published to `mzhou79/riskpath`, users can also install it
 using `devtools::install_github("mzhou79/riskpath")`.
 
-## Main function
+## Main functions
+
+`riskpath` has three main functions:
+
+| Function | What it does |
+|---|---|
+| `my_portfolio()` + `plot_portfolio()` | Simulate the risk of a portfolio you specify, then plot it |
+| `build_portfolio()` | Find the weights for a set of tickers that minimize drawdown risk |
+| `compare_portfolio()` | Simulate two portfolios and compare their risk side by side |
+
+All three accept either **ticker symbols** (1–5 per portfolio) or a numeric
+**matrix of daily simple returns**, and share the same simulation settings:
+`initial_value`, `horizon` (trading days, at most 500), `n_sim`, and
+`block_size`.
+
+### 1. Simulate risk for a given portfolio
+
+```r
+library(riskpath)
+
+set.seed(123)
+results <- my_portfolio(
+  returns = c("GS", "VOO", "SCHD"),
+  weights = c(0.3, 0.4, 0.3),
+  initial_value = 10000,
+  horizon = 200,
+  n_sim = 5000,
+  block_size = 10
+)
+
+# Risk measures: 95% VaR, 95% ES, mean maximum drawdown,
+# and probability of a drawdown >= 20%
+print(results$metrics)
+
+# Three-panel figure: simulated paths, terminal losses, maximum drawdowns
+plot_portfolio(results)
+```
+
+`plot_portfolio()` builds its plots from the paths stored in `results`, so it
+does not rerun the simulation. The raw simulated paths are in
+`results$paths`, a `(horizon + 1)` × `n_sim` matrix.
+
+### 2. Find the optimal weights for a set of tickers
 
 ```r
 set.seed(123)
-result <- my_portfolio(
+result2 <- build_portfolio(
   returns = c("QQQ", "VOO", "SCHD"),
-  weights = c(0.3, 0.4, 0.3),
   initial_value = 10000,
   horizon = 252,
   n_sim = 5000,
   block_size = 10
 )
 
-# All four risk measures: VaR, ES, mean max drawdown,
-# and probability of a drawdown >= 20%.
-result$metrics
-
-# One combined figure containing all three plots:
-result$plot
-
-# Or print the entire result (statistics + figure):
-print(result)
-
-# Optional: individual plots remain accessible
-result$plots$paths
-result$plots$losses
-result$plots$drawdowns
+print(result2$weights)   # optimal weights
+print(result2)           # weights plus VaR, ES, drawdown statistics, mean ending amount
 ```
 
-For ticker inputs, the function downloads **adjusted closing prices from Yahoo
-Finance for the preceding five years**, aligns trading days across instruments,
-and computes simple daily returns. An internet connection and the `quantmod`
-package are required. Prices are retrieved at run time and can change; for a
-reproducible analysis, save and pass a return matrix instead.
+`build_portfolio()` searches every long-only allocation in 5% steps, with at
+least 5% in each asset. It picks the allocation with the **lowest simulated
+probability of a maximum drawdown of 20% or more**. Every candidate is
+evaluated on the same bootstrap scenarios, so the comparison between
+allocations is fair. Ties go to the allocation with the lower mean maximum
+drawdown, then the higher mean ending value.
+
+### 3. Compare two portfolios
+
+```r
+set.seed(123)
+results3 <- compare_portfolio(
+  returns1 = c("QQQ", "VOO", "SCHD"),
+  weights1 = c(0.3, 0.4, 0.3),
+
+  returns2 = c("QQQ", "VOO", "SCHD"),
+  weights2 = c(0.5, 0.3, 0.2),
+
+  initial_value = 10000,
+  horizon = 200,
+  n_sim = 5000,
+  block_size = 10
+)
+
+print(results3)          # side-by-side table of risk measures
+results3$summary         # the same comparison as a data frame
+plot_portfolio(results3$portfolio1)   # full results for either portfolio
+```
+
+The two portfolios may hold different tickers. Both are simulated with the
+same `initial_value`, `horizon`, `n_sim`, and `block_size`, but each
+portfolio gets its own bootstrap draws. Small differences between them can
+therefore reflect simulation noise, so increase `n_sim` when the portfolios
+are close.
+
+### Data source
+
+For ticker inputs, these functions download **adjusted closing prices from
+Yahoo Finance for the preceding five years**. They align trading days
+across instruments and compute simple daily returns. This requires an
+internet connection and the `quantmod` package. Prices are downloaded each
+time you run a function, so results can change. For a reproducible
+analysis, save the returns and pass them in as a matrix instead.
 
 ## Reproducible offline example
 
