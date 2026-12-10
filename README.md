@@ -1,4 +1,5 @@
 # riskpath
+[![R-CMD-check](https://github.com/mzhou79/riskpath/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/mzhou79/riskpath/actions/workflows/R-CMD-check.yaml)
 
 `riskpath` simulates possible future portfolio values by sampling **consecutive
 blocks of historical daily returns** (moving block bootstrap). It preserves
