@@ -1,0 +1,28 @@
+{
+    "id": "39F5D3EC",
+    "path": null,
+    "project_path": null,
+    "type": "object_explorer",
+    "hash": "0",
+    "contents": "",
+    "dirty": false,
+    "created": 1796753291412.0,
+    "source_on_save": false,
+    "relative_order": 7,
+    "properties": {
+        "id": "5443bb8837644fba8df1c69d7d998086",
+        "name": "result2",
+        "title": "result2",
+        "language": "R",
+        "source_window_id": "",
+        "Source": "Source"
+    },
+    "folds": "",
+    "lastKnownWriteTime": 0,
+    "encoding": "",
+    "collab_server": "",
+    "source_window": "",
+    "last_content_update": 1796753291412,
+    "read_only": false,
+    "read_only_alternatives": []
+}

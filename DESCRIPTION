@@ -1,0 +1,26 @@
+Package: riskpath
+Title: Moving Block Bootstrap Simulation of Portfolio Risk
+Version: 0.0.0.9000
+Authors@R: person("Mo", "Zhou", role = c("aut", "cre"), email = "maintainer@example.org")
+Description: Simulates the future value of a portfolio of up to five assets
+    by resampling consecutive blocks of historical daily returns. Provides
+    portfolio loss risk measures and visualization functions for simulated
+    trajectories, terminal losses, and maximum drawdowns.
+License: MIT + file LICENSE
+Encoding: UTF-8
+Depends: R (>= 4.1.0)
+Imports:
+    quantmod,
+    ggplot2,
+    scales,
+    patchwork,
+    Rcpp
+LinkingTo:
+    Rcpp
+Suggests:
+    testthat (>= 3.0.0)
+Config/testthat/edition: 3
+Roxygen: list(markdown = TRUE)
+URL: https://github.com/mzhou79/riskpath
+BugReports: https://github.com/mzhou79/riskpath/issues
+Config/roxygen2/version: 8.1.2

@@ -1,0 +1,21 @@
+library(riskpath)
+results<-my_portfolio(
+  returns = c("GS", "VOO", "SCHD"),
+  weights = c(0.3, 0.4, 0.3),
+  initial_value = 10000,
+  horizon = 200,
+  n_sim = 5000,
+  block_size = 10
+)
+print(results$metrics)
+
+plot_portfolio(results)
+
+result2 <- build_portfolio(
+  returns = c("QQQ", "VOO", "SCHD"),
+  initial_value = 10000,
+  horizon = 252,
+  n_sim = 5000,
+  block_size = 10
+)
+print(result2$weights)
