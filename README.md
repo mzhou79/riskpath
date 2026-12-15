@@ -26,32 +26,11 @@ using `devtools::install_github("mzhou79/riskpath")`.
 
 ## Main function
 
-```r
-set.seed(123)
-result <- my_portfolio(
-  returns = c("QQQ", "VOO", "SCHD"),
-  weights = c(0.3, 0.4, 0.3),
-  initial_value = 10000,
-  horizon = 252,
-  n_sim = 5000,
-  block_size = 10
-)
+RiskPath provides three major functions:
 
-# All four risk measures: VaR, ES, mean max drawdown,
-# and probability of a drawdown >= 20%.
-result$metrics
-
-# One combined figure containing all three plots:
-result$plot
-
-# Or print the entire result (statistics + figure):
-print(result)
-
-# Optional: individual plots remain accessible
-result$plots$paths
-result$plots$losses
-result$plots$drawdowns
-```
+- `my_portfolio()`
+- `build_portfolio()`
+- `compare_portfolio()`
 
 For ticker inputs, the function downloads **adjusted closing prices from Yahoo
 Finance for the preceding five years**, aligns trading days across instruments,
@@ -87,6 +66,7 @@ result$plot
 * `n_sim`: number of simulated paths; positive integer.
 * `block_size`: trading days per historical block; positive integer not greater
   than the number of available historical returns.
+* `threshold`: User defined threshold. Default is 0.2
 
 The main output is a `riskpath_result` list containing a matrix of paths with
 `horizon + 1` rows and `n_sim` columns, plus risk metrics and the combined three-panel `plot`. `VaR` and `ES` are
