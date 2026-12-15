@@ -12,6 +12,7 @@
 #' @param initial_value Positive initial portfolio value.
 #' @param horizon Positive integer of simulated trading days, at most 500.
 #' @param n_sim Positive integer number of bootstrap scenarios.
+#' @param threshold Maximum drawdown cutoff in [0, 1]; default 0.20.
 #' @param block_size Positive integer number of historical trading days per
 #'   resampled block, at most the number of historical return rows.
 #'
@@ -48,7 +49,8 @@
 #' @importFrom Rcpp evalCpp
 #' @export
 build_portfolio <- function(returns, initial_value, horizon,
-                            n_sim, block_size) {
+                            n_sim, block_size, threshold = 0.20) {
+  .validate_probability(threshold, "threshold", inclusive = TRUE)
   problems <- character()
   add_problem <- function(message) {
     problems <<- unique(c(problems, message))
@@ -120,7 +122,7 @@ build_portfolio <- function(returns, initial_value, horizon,
   
   # Integer units: 1 = 5%; each asset has >=1 unit; total units = 20.
   weights <- .riskpath_weight_grid(ncol(history))
-  opt <- riskpath_optimize_cpp(history, indices, weights, initial_value)
+  opt <- riskpath_optimize_cpp(history, indices, weights, initial_value, threshold)
   best_idx <- opt$best_index
   best_weights <- as.numeric(weights[best_idx, ])
   names(best_weights) <- tickers
@@ -138,12 +140,14 @@ build_portfolio <- function(returns, initial_value, horizon,
     VaR = VaR,
     ES = ES,
     mean_max_decline = mean(winner$maximum_drawdowns),
+    probability_drawdown_ge_threshold = mean(winner$maximum_drawdowns >= threshold),
     probability_20pct_decline = mean(winner$maximum_drawdowns >= 0.20),
     ending_amount = mean(winner$terminal_values),
     initial_value = initial_value,
     horizon = horizon,
     n_sim = n_sim,
     block_size = block_size,
+    threshold = threshold,
     n_combinations = nrow(weights)
   ), class = "riskpath_build_result")
 }
@@ -165,7 +169,9 @@ build_portfolio <- function(returns, initial_value, horizon,
 #' @return `x`, invisibly.
 #' @export
 print.riskpath_build_result <- function(x, ...) {
-  cat("Optimal portfolio (minimum probability of >=20% drawdown)\n")
+  threshold <- if (is.null(x$threshold)) 0.20 else x$threshold
+  cat(sprintf("Optimal portfolio (minimum probability of >=%g%% drawdown)\n",
+              threshold * 100))
   for (i in seq_along(x$weights)) {
     cat(sprintf("  %s: %.0f%%\n", names(x$weights)[i],
                 100 * x$weights[i]))
@@ -174,8 +180,8 @@ print.riskpath_build_result <- function(x, ...) {
   cat(sprintf("95%% ES: %.2f%%\n", 100 * x$ES))
   cat(sprintf("Mean maximum drawdown: %.2f%%\n",
               100 * x$mean_max_decline))
-  cat(sprintf("Probability of >=20%% drawdown: %.2f%%\n",
-              100 * x$probability_20pct_decline))
+  cat(sprintf("Probability of >=%g%% drawdown: %.2f%%\n",
+              threshold * 100, 100 * x$probability_drawdown_ge_threshold))
   cat(sprintf("Mean ending amount: %.2f\n", x$ending_amount))
   invisible(x)
 }

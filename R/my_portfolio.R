@@ -16,6 +16,7 @@
 #' @param horizon Positive integer: number of future trading days to simulate,
 #'   at most 500.
 #' @param n_sim Positive integer: number of bootstrap paths to generate.
+#' @param threshold Maximum drawdown cutoff in [0, 1]; default 0.20.
 #' @param block_size Positive integer: length of each sampled block, no larger
 #'   than the number of historical return rows.
 #'
@@ -49,7 +50,8 @@
 #' plot_portfolio(out)
 #' @export
 my_portfolio <- function(returns, weights, initial_value, horizon,
-                         n_sim, block_size) {
+                         n_sim, block_size, threshold = 0.20) {
+  .validate_probability(threshold, 'threshold', inclusive = TRUE)
   problems <- character()
   add_problem <- function(message) {
     problems <<- unique(c(problems, message))
@@ -118,7 +120,7 @@ my_portfolio <- function(returns, weights, initial_value, horizon,
   
   paths <- .riskpath_sim(history, weights, initial_value, horizon,
                          n_sim, block_size)
-  metrics <- riskpath_metrics(paths)
+  metrics <- riskpath_metrics(paths, threshold = threshold)
   structure(
     list(paths = paths,
          metrics = metrics,
@@ -127,8 +129,9 @@ my_portfolio <- function(returns, weights, initial_value, horizon,
          initial_value = initial_value,
          horizon = horizon,
          n_sim = n_sim,
-         block_size = block_size,
-         n_observations = nrow(history)),
+          block_size = block_size,
+          threshold = threshold,
+          n_observations = nrow(history)),
     class = "riskpath_result"
   )
 }
@@ -203,12 +206,26 @@ my_portfolio <- function(returns, weights, initial_value, horizon,
 print.riskpath_result <- function(x, ...) {
   cat("Portfolio moving-block bootstrap\n")
   cat("Assets:", paste(x$tickers, collapse = ", "), "\n")
-  cat("Simulated paths:", x$n_sim, "| trading days:", x$horizon, "\n")
-  cat("95% VaR:", sprintf("%.2f%%", 100 * x$metrics$VaR),
-      "| 95% ES:", sprintf("%.2f%%", 100 * x$metrics$ES), "\n")
+  cat("Simulated paths:", x$n_sim,
+      "| trading days:", x$horizon, "\n")
+  
+  cat("95% VaR:",
+      sprintf("%.2f%%", 100 * x$metrics$VaR),
+      "| 95% ES:",
+      sprintf("%.2f%%", 100 * x$metrics$ES), "\n")
+  
   cat("Mean maximum drawdown:",
-      sprintf("%.2f%%", 100 * x$metrics$mean_max_decline), "\n")
-  cat("Probability of >=20% drawdown:",
-      sprintf("%.2f%%", 100 * x$metrics$probability_20pct_decline), "\n")
+      sprintf("%.2f%%", 100 * x$metrics$mean_max_decline),
+      "\n")
+  
+  # Use the saved threshold, defaulting to 20% for older objects
+  threshold <- if (is.null(x$threshold)) 0.20 else x$threshold
+  
+  cat(sprintf(
+    "Probability of >=%g%% drawdown: %.2f%%\n",
+    threshold * 100,
+    x$metrics$probability_drawdown_ge_threshold * 100
+  ))
+  
   invisible(x)
 }

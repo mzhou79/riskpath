@@ -1,0 +1,264 @@
+
+---
+title: "Getting Started with RiskPath"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Getting Started with RiskPath}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include=FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4,
+  warning = FALSE,
+  message = FALSE
+)
+```
+
+```{r setup}
+library(riskpath)
+```
+
+## Introduction
+
+RiskPath is an R package for portfolio simulation,
+risk assessment, and portfolio optimization.
+
+The package uses the moving block bootstrap to generate
+future portfolio trajectories from historical returns.
+Sampling consecutive blocks helps preserve short-term
+serial dependence and contemporaneous relationships
+among assets.
+
+RiskPath provides three primary functions:
+
+- `my_portfolio()` simulates a user-defined portfolio.
+- `build_portfolio()` finds an allocation that minimizes
+  the probability of exceeding a drawdown threshold.
+- `compare_portfolio()` compares two portfolios.
+
+The default maximum drawdown threshold is 20%, but
+users can specify a different threshold.
+
+## 1. Prepare historical returns
+
+For reproducibility, this vignette uses simulated returns
+rather than downloading market data.
+
+```{r data}
+set.seed(123)
+
+returns <- matrix(
+  rnorm(900, mean = 0.0004, sd = 0.012),
+  ncol = 3
+)
+
+colnames(returns) <- c("Asset_A", "Asset_B", "Asset_C")
+
+head(returns)
+```
+
+Each row represents a trading day, and each column
+represents an asset. Returns are expressed as daily
+simple returns, not percentages.
+
+## 2. Simulate a portfolio
+
+`my_portfolio()` generates portfolio paths using
+the moving block bootstrap.
+
+```{r simulation}
+set.seed(123)
+
+portfolio <- my_portfolio(
+  returns = returns,
+  weights = c(0.4, 0.3, 0.3),
+  initial_value = 10000,
+  horizon = 60,
+  n_sim = 200,
+  block_size = 5,
+  threshold = 0.20
+)
+
+print(portfolio)
+```
+
+Here, `horizon = 60` means 60 future trading days,
+and `n_sim = 200` generates 200 simulated trajectories.
+
+The portfolio is rebalanced to its specified weights
+each trading day.
+
+## 3. Calculate portfolio risk
+
+RiskPath reports several risk measures:
+
+- Value at Risk (VaR)
+- Expected Shortfall (ES)
+- Mean maximum drawdown
+- Probability of exceeding a drawdown threshold
+
+```{r metrics}
+portfolio$metrics
+```
+
+A maximum drawdown measures the largest percentage
+decline from a previous portfolio peak.
+
+The probability of a drawdown reaching the selected
+threshold is estimated across simulated paths.
+
+Users can evaluate different thresholds without
+rerunning the bootstrap simulation.
+
+```{r thresholds}
+risk_10 <- riskpath_metrics(
+  portfolio,
+  threshold = 0.10
+)
+
+risk_20 <- riskpath_metrics(
+  portfolio,
+  threshold = 0.20
+)
+
+data.frame(
+  threshold = c("10%", "20%"),
+  probability = c(
+    risk_10$probability_drawdown_ge_threshold,
+    risk_20$probability_drawdown_ge_threshold
+  )
+)
+```
+
+A lower threshold generally corresponds to an equal
+or higher exceedance probability for the same paths.
+
+## 4. Visualize simulated portfolio risk
+
+`plot_portfolio()` combines three visualizations:
+
+1. Simulated portfolio paths.
+2. Distribution of terminal portfolio losses.
+3. Distribution of maximum portfolio drawdowns.
+
+```{r visualization, fig.height=10}
+plot_portfolio(portfolio)
+```
+
+The underlying plots can also be generated separately.
+
+```{r separate-plots, eval=FALSE}
+plot_riskpath_paths(portfolio)
+plot_riskpath_var(portfolio)
+plot_riskpath_drawdown(portfolio, threshold = 0.10)
+```
+
+## 5. Optimize portfolio weights
+
+`build_portfolio()` searches allocations on a 5%
+weight grid.
+
+Each asset must receive at least 5% of the portfolio.
+The optimization criterion is the simulated probability
+of reaching or exceeding the drawdown threshold.
+
+If multiple portfolios have the same exceedance count,
+ties are resolved using:
+
+1. Lower mean maximum drawdown.
+2. Higher mean terminal portfolio value.
+3. Original enumeration order.
+
+```{r optimization}
+set.seed(123)
+
+optimal <- build_portfolio(
+  returns = returns,
+  initial_value = 10000,
+  horizon = 60,
+  n_sim = 200,
+  block_size = 5,
+  threshold = 0.20
+)
+
+print(optimal)
+optimal$weights
+```
+
+Users can also specify a different threshold.
+
+```{r optimization-threshold}
+set.seed(123)
+
+optimal_10 <- build_portfolio(
+  returns = returns,
+  initial_value = 10000,
+  horizon = 60,
+  n_sim = 200,
+  block_size = 5,
+  threshold = 0.10
+)
+
+optimal_10$weights
+```
+
+The optimal weights may differ across thresholds,
+although a change is not guaranteed.
+
+## 6. Compare two portfolios
+
+`compare_portfolio()` evaluates two user-defined
+portfolios with the same simulation settings.
+
+```{r comparison}
+set.seed(123)
+
+comparison <- compare_portfolio(
+  returns1 = returns,
+  weights1 = c(0.5, 0.3, 0.2),
+  returns2 = returns,
+  weights2 = c(0.2, 0.3, 0.5),
+  initial_value = 10000,
+  horizon = 60,
+  n_sim = 200,
+  block_size = 5,
+  threshold = 0.20
+)
+
+print(comparison)
+```
+
+The summary includes VaR, ES, mean maximum drawdown,
+and drawdown exceedance probability.
+
+```{r comparison-summary}
+comparison$summary
+```
+
+The two portfolios are simulated independently,
+so differences also reflect Monte Carlo variability.
+
+## 7. Interpretation and limitations
+
+RiskPath is designed to explore portfolio risk
+under scenarios generated from historical returns.
+
+The moving block bootstrap retains dependence within
+sampled blocks, but it cannot guarantee future returns
+will follow historical patterns.
+
+The simulations do not model transaction costs, taxes,
+or future changes in market regimes.
+
+Optimization results also depend on the historical
+sample, simulation horizon, block size, number of
+simulations, and drawdown threshold.
+
+RiskPath should therefore be treated as a portfolio
+risk analysis tool rather than a guarantee of future
+investment performance.

@@ -4,7 +4,14 @@
 \alias{build_portfolio}
 \title{Find the lowest-drawdown-risk portfolio on a five-percent weight grid}
 \usage{
-build_portfolio(returns, initial_value, horizon, n_sim, block_size)
+build_portfolio(
+  returns,
+  initial_value,
+  horizon,
+  n_sim,
+  block_size,
+  threshold = 0.2
+)
 }
 \arguments{
 \item{returns}{Character vector of 1--5 Yahoo Finance ticker symbols, or a
@@ -20,6 +27,8 @@ ticker symbols, the same five-year adjusted-price downloader used by
 
 \item{block_size}{Positive integer number of historical trading days per
 resampled block, at most the number of historical return rows.}
+
+\item{threshold}{Maximum drawdown cutoff in \link{0, 1}; default 0.20.}
 }
 \value{
 A \code{riskpath_build_result} list with \code{weights} (named numeric vector),

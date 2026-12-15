@@ -17,6 +17,7 @@
 #' @param horizon Number of simulated trading days, at most 500.
 #' @param n_sim Number of bootstrap paths for each portfolio.
 #' @param block_size Length of each resampled block in trading days.
+#' @param threshold Maximum drawdown cutoff in [0, 1]; default 0.20.
 #'
 #' @return An object of class `riskpath_comparison` containing `portfolio1`
 #'   and `portfolio2` (the original [my_portfolio()] results), and `summary`
@@ -39,7 +40,8 @@
 #' print(comparison)
 #' @export
 compare_portfolio <- function(returns1, weights1, returns2, weights2,
-                              initial_value, horizon, n_sim, block_size) {
+                              initial_value, horizon, n_sim, block_size, threshold = 0.20) {
+  .validate_probability(threshold, 'threshold', inclusive = TRUE)
   issues <- character()
   for (j in 1:2) {
     assets <- if (j == 1L) returns1 else returns2
@@ -58,22 +60,23 @@ compare_portfolio <- function(returns1, weights1, returns2, weights2,
   }
   
   first <- my_portfolio(returns1, weights1, initial_value,
-                        horizon, n_sim, block_size)
+                        horizon, n_sim, block_size, threshold = threshold)
   second <- my_portfolio(returns2, weights2, initial_value,
-                         horizon, n_sim, block_size)
+                         horizon, n_sim, block_size, threshold = threshold)
   
   summary <- data.frame(
     metric = c("95% VaR", "95% ES", "Mean maximum drawdown",
-               "Probability of >=20% drawdown"),
+               sprintf("Probability of >=%g%% drawdown", threshold * 100)),
     portfolio1 = c(first$metrics$VaR, first$metrics$ES,
                    first$metrics$mean_max_decline,
-                   first$metrics$probability_20pct_decline),
+                   first$metrics$probability_drawdown_ge_threshold),
     portfolio2 = c(second$metrics$VaR, second$metrics$ES,
                    second$metrics$mean_max_decline,
-                   second$metrics$probability_20pct_decline),
+                   second$metrics$probability_drawdown_ge_threshold),
     check.names = FALSE
   )
-  structure(list(portfolio1 = first, portfolio2 = second, summary = summary),
+  structure(list(portfolio1 = first, portfolio2 = second, summary = summary,
+                 threshold = threshold),
             class = "riskpath_comparison")
 }
 

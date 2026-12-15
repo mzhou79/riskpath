@@ -10,14 +10,16 @@ using namespace Rcpp;
 List riskpath_optimize_cpp(const NumericMatrix& history,
                            const IntegerMatrix& indices,
                            const NumericMatrix& weight_grid,
-                           double initial_value) {
+                           double initial_value,
+                           double threshold = 0.20) {
   const int horizon = indices.nrow();
   const int simulations = indices.ncol();
   const int assets = history.ncol();
   const int candidates = weight_grid.nrow();
   if (history.nrow() < 1 || assets < 1 || candidates < 1 ||
       horizon < 1 || simulations < 1 || weight_grid.ncol() != assets ||
-      !std::isfinite(initial_value) || initial_value <= 0.0) {
+      !std::isfinite(initial_value) || initial_value <= 0.0 ||
+       !std::isfinite(threshold) || threshold < 0.0 || threshold > 1.0) {
       stop("Invalid input to C++ portfolio optimizer");
   }
   
@@ -46,7 +48,7 @@ List riskpath_optimize_cpp(const NumericMatrix& history,
         const double dd = 1.0 - value / peak;
         if (dd > max_dd) max_dd = dd;
       }
-      if (max_dd >= 0.20) ++exceedances;
+      if (max_dd >= threshold - 1e-12) ++exceedances;
       sum_max_drawdown += max_dd;
       sum_terminal += value;
     }

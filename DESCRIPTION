@@ -18,9 +18,12 @@ Imports:
 LinkingTo:
     Rcpp
 Suggests:
+    knitr,
+    rmarkdown,
     testthat (>= 3.0.0)
 Config/testthat/edition: 3
 Roxygen: list(markdown = TRUE)
 URL: https://github.com/mzhou79/riskpath
 BugReports: https://github.com/mzhou79/riskpath/issues
 Config/roxygen2/version: 8.1.2
+VignetteBuilder: knitr

@@ -4,10 +4,13 @@
 \alias{plot_portfolio}
 \title{Plot a portfolio simulation result}
 \usage{
-plot_portfolio(results)
+plot_portfolio(results, threshold = NULL)
 }
 \arguments{
 \item{results}{An object returned by \code{\link[=my_portfolio]{my_portfolio()}}.}
+
+\item{threshold}{Optional drawdown threshold override in \link{0, 1}. If NULL,
+use the threshold stored in results (or 0.20 for older objects).}
 }
 \value{
 A \code{patchwork} figure combining three \code{ggplot2} plots vertically.

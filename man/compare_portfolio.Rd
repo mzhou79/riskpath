@@ -12,7 +12,8 @@ compare_portfolio(
   initial_value,
   horizon,
   n_sim,
-  block_size
+  block_size,
+  threshold = 0.2
 )
 }
 \arguments{
@@ -35,6 +36,8 @@ summing to 1.}
 \item{n_sim}{Number of bootstrap paths for each portfolio.}
 
 \item{block_size}{Length of each resampled block in trading days.}
+
+\item{threshold}{Maximum drawdown cutoff in \link{0, 1}; default 0.20.}
 }
 \value{
 An object of class \code{riskpath_comparison} containing \code{portfolio1}

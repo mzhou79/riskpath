@@ -11,8 +11,8 @@ Rcpp::Rostream<false>& Rcpp::Rcerr = Rcpp::Rcpp_cerr_get();
 #endif
 
 // riskpath_optimize_cpp
-List riskpath_optimize_cpp(const NumericMatrix& history, const IntegerMatrix& indices, const NumericMatrix& weight_grid, double initial_value);
-RcppExport SEXP _riskpath_riskpath_optimize_cpp(SEXP historySEXP, SEXP indicesSEXP, SEXP weight_gridSEXP, SEXP initial_valueSEXP) {
+List riskpath_optimize_cpp(const NumericMatrix& history, const IntegerMatrix& indices, const NumericMatrix& weight_grid, double initial_value, double threshold);
+RcppExport SEXP _riskpath_riskpath_optimize_cpp(SEXP historySEXP, SEXP indicesSEXP, SEXP weight_gridSEXP, SEXP initial_valueSEXP, SEXP thresholdSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
@@ -20,7 +20,8 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< const IntegerMatrix& >::type indices(indicesSEXP);
     Rcpp::traits::input_parameter< const NumericMatrix& >::type weight_grid(weight_gridSEXP);
     Rcpp::traits::input_parameter< double >::type initial_value(initial_valueSEXP);
-    rcpp_result_gen = Rcpp::wrap(riskpath_optimize_cpp(history, indices, weight_grid, initial_value));
+    Rcpp::traits::input_parameter< double >::type threshold(thresholdSEXP);
+    rcpp_result_gen = Rcpp::wrap(riskpath_optimize_cpp(history, indices, weight_grid, initial_value, threshold));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -40,7 +41,7 @@ END_RCPP
 }
 
 static const R_CallMethodDef CallEntries[] = {
-    {"_riskpath_riskpath_optimize_cpp", (DL_FUNC) &_riskpath_riskpath_optimize_cpp, 4},
+    {"_riskpath_riskpath_optimize_cpp", (DL_FUNC) &_riskpath_riskpath_optimize_cpp, 5},
     {"_riskpath_riskpath_winner_cpp", (DL_FUNC) &_riskpath_riskpath_winner_cpp, 4},
     {NULL, NULL, 0}
 };
