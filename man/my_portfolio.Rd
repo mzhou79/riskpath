@@ -35,7 +35,7 @@ at most 500.}
 \item{block_size}{Positive integer: length of each sampled block, no larger
 than the number of historical return rows.}
 
-\item{threshold}{Maximum drawdown cutoff in \link{0, 1}; default 0.20.}
+\item{threshold}{Maximum drawdown cutoff in between 0 and 1; default 0.20.}
 }
 \value{
 A list of class \code{riskpath_result} with \code{paths} (numeric matrix of

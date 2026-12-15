@@ -12,7 +12,7 @@
 #' @param initial_value Positive initial portfolio value.
 #' @param horizon Positive integer of simulated trading days, at most 500.
 #' @param n_sim Positive integer number of bootstrap scenarios.
-#' @param threshold Maximum drawdown cutoff in [0, 1]; default 0.20.
+#' @param threshold Maximum drawdown cutoff in between 0 and 1; default 0.20.
 #' @param block_size Positive integer number of historical trading days per
 #'   resampled block, at most the number of historical return rows.
 #'

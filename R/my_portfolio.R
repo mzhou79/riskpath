@@ -16,7 +16,7 @@
 #' @param horizon Positive integer: number of future trading days to simulate,
 #'   at most 500.
 #' @param n_sim Positive integer: number of bootstrap paths to generate.
-#' @param threshold Maximum drawdown cutoff in [0, 1]; default 0.20.
+#' @param threshold Maximum drawdown cutoff in between 0 and 1; default 0.20.
 #' @param block_size Positive integer: length of each sampled block, no larger
 #'   than the number of historical return rows.
 #'

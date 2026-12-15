@@ -17,7 +17,7 @@
 #' @param horizon Number of simulated trading days, at most 500.
 #' @param n_sim Number of bootstrap paths for each portfolio.
 #' @param block_size Length of each resampled block in trading days.
-#' @param threshold Maximum drawdown cutoff in [0, 1]; default 0.20.
+#' @param threshold Maximum drawdown cutoff in between 0 and 1; default 0.20.
 #'
 #' @return An object of class `riskpath_comparison` containing `portfolio1`
 #'   and `portfolio2` (the original [my_portfolio()] results), and `summary`

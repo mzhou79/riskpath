@@ -5,7 +5,7 @@
 #' This does not rerun the bootstrap simulation.
 #'
 #' @param results An object returned by [my_portfolio()].
-#' @param threshold Optional drawdown threshold override in [0, 1]. If NULL,
+#' @param threshold Optional drawdown threshold override in between 0 and 1. If NULL,
 #'   use the threshold stored in results (or 0.20 for older objects).
 #' @return A `patchwork` figure combining three `ggplot2` plots vertically.
 #' @examples

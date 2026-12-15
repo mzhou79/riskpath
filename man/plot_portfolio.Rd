@@ -9,7 +9,7 @@ plot_portfolio(results, threshold = NULL)
 \arguments{
 \item{results}{An object returned by \code{\link[=my_portfolio]{my_portfolio()}}.}
 
-\item{threshold}{Optional drawdown threshold override in \link{0, 1}. If NULL,
+\item{threshold}{Optional drawdown threshold override in between 0 and 1. If NULL,
 use the threshold stored in results (or 0.20 for older objects).}
 }
 \value{

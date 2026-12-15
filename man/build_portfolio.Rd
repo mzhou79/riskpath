@@ -28,7 +28,7 @@ ticker symbols, the same five-year adjusted-price downloader used by
 \item{block_size}{Positive integer number of historical trading days per
 resampled block, at most the number of historical return rows.}
 
-\item{threshold}{Maximum drawdown cutoff in \link{0, 1}; default 0.20.}
+\item{threshold}{Maximum drawdown cutoff in between 0 and 1; default 0.20.}
 }
 \value{
 A \code{riskpath_build_result} list with \code{weights} (named numeric vector),

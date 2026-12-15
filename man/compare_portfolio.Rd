@@ -37,7 +37,7 @@ summing to 1.}
 
 \item{block_size}{Length of each resampled block in trading days.}
 
-\item{threshold}{Maximum drawdown cutoff in \link{0, 1}; default 0.20.}
+\item{threshold}{Maximum drawdown cutoff in between 0 and 1; default 0.20.}
 }
 \value{
 An object of class \code{riskpath_comparison} containing \code{portfolio1}
